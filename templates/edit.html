@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Edit Task</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <div class="app">
+    <h1>Edit Task</h1>
+    <form action="" method="POST" class="input-area">
+      <input name="task" type="text" value="{{ task.text }}" required />
+      <select name="category" required>
+        {% for cat in categories %}
+        <option value="{{cat}}" {% if cat == task.category %}selected{% endif %}>{{cat}}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" id="addTaskBtn">Save</button>
+      <a href="{{ url_for('index') }}">Cancel</a>
+    </form>
+  </div>
+</body>
+</html>

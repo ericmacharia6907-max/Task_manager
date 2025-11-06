@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Personal Task Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <div class="app">
+    <h1>
+      Task Manager
+      <button id="themeToggle" title="Toggle Theme">🌙</button>
+    </h1>
+    
+    <!-- Live Instant Search Input -->
+    <input type="text" id="live-search" placeholder="Search tasks..." autocomplete="off" />
+
+    <form action="{{ url_for('add_task') }}" method="POST" class="input-area">
+      <input id="taskInput" name="task" type="text" placeholder="Add new task..." autocomplete="off" required />
+      <select name="category" required>
+        <option value="Work">🏠 Work</option>
+        <option value="Personal">👤 Personal</option>
+        <option value="Shopping">🛍️ Shopping</option>
+        <option value="Other">⚙️ Other</option>
+      </select>
+      <button type="submit" id="addTaskBtn">Add</button>
+    </form>
+
+    <div class="category-filters">
+      <a href="{{ url_for('index', category='All') }}" class="category-btn {% if selected_category == 'All' %}active{% endif %}">
+        <span class="icon">🔧</span> All
+      </a>
+      <a href="{{ url_for('index', category='Work') }}" class="category-btn {% if selected_category == 'Work' %}active{% endif %}">
+        <span class="icon">🏠</span> Work
+      </a>
+      <a href="{{ url_for('index', category='Personal') }}" class="category-btn {% if selected_category == 'Personal' %}active{% endif %}">
+        <span class="icon">👤</span> Personal
+      </a>
+      <a href="{{ url_for('index', category='Shopping') }}" class="category-btn {% if selected_category == 'Shopping' %}active{% endif %}">
+        <span class="icon">🛍️</span> Shopping
+      </a>
+      <a href="{{ url_for('index', category='Other') }}" class="category-btn {% if selected_category == 'Other' %}active{% endif %}">
+        <span class="icon">⚙️</span> Other
+      </a>
+    </div>
+
+    <form id="bulk-actions-form" method="POST" style="display:flex;gap:8px;justify-content:right;margin-bottom:10px;">
+      <button type="button" class="bulk-btn" id="bulk-complete" title="Mark selected as done">✔️ Complete</button>
+      <button type="button" class="bulk-btn" id="bulk-delete" title="Delete selected">🗑️ Delete</button>
+    </form>
+
+    <ul id="taskList">
+      {% for task in tasks %}
+      <li class="task-row {% if task.completed %}completed{% endif %}" data-task-id="{{ task.id }}">
+        <input type="checkbox" class="select-task" />
+        <span class="category-label {{ task.category|lower }}">
+          {% if task.category == 'Work' %} 🏠
+          {% elif task.category == 'Personal' %} 👤
+          {% elif task.category == 'Shopping' %} 🛍️
+          {% elif task.category == 'Other' %} ⚙️
+          {% endif %}
+        </span>
+        <span class="task-text">{{ task.text }}</span>
+        <button class="toggle" title="Mark complete/incomplete">&#10003;</button>
+        <button class="editBtn" title="Edit">Edit</button>
+        <button class="deleteBtn" title="Delete">Delete</button>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="edit-modal" class="modal hidden">
+    <div class="modal-content">
+      <form id="edit-form" method="POST">
+        <label>Task: <input type="text" id="edit-text" name="task" required></label>
+        <label>Category:
+          <select id="edit-category" name="category" required>
+            <option value="Work">🏠 Work</option>
+            <option value="Personal">👤 Personal</option>
+            <option value="Shopping">🛍️ Shopping</option>
+            <option value="Other">⚙️ Other</option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button type="submit" class="editSaveBtn">Save</button>
+          <button type="button" id="modal-cancel">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  const tasksData = {{ tasks|tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
